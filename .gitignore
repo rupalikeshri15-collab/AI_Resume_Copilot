@@ -1,0 +1,13 @@
+# Backend ignores
+BACKEND/venv/
+BACKEND/__pycache__/
+*.pyc
+.env
+
+# Frontend ignores
+FRONTED/node_modules/
+FRONTED/dist/
+
+# VS Code & OS
+.vscode/
+.DS_Store
