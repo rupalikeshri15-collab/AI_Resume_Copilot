@@ -2,9 +2,10 @@ import { useState, useEffect } from "react";
 import axios from "axios";
 
 const api = axios.create({
-  baseURL: "",
+  baseURL: import.meta.env.VITE_API_URL || "",
   withCredentials: true,
 });
+
 
 export default function App() {
   const [user, setUser] = useState(null);

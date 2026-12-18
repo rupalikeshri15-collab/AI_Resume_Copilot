@@ -13,7 +13,19 @@ load_dotenv()
 
 app = Flask(__name__)
 app.secret_key = os.getenv("SECRET_KEY", "fallback-secret-key")
-CORS(app, supports_credentials=True, origins=["http://localhost:5173", "http://127.0.0.1:5173", "http://localhost:5174"])
+
+app.config.update(
+    SESSION_COOKIE_SAMESITE="None",
+    SESSION_COOKIE_SECURE=True,
+)
+
+frontend_url = os.getenv("FRONTEND_URL")
+allowed_origins = ["http://localhost:5173", "http://127.0.0.1:5173", "http://localhost:5174"]
+if frontend_url:
+    allowed_origins.append(frontend_url)
+
+CORS(app, supports_credentials=True, origins=allowed_origins)
+
 Base.metadata.create_all(bind=engine)
 
 @app.route("/api/signup", methods=["POST"])
