@@ -1,4 +1,5 @@
 import os
+import re
 from flask import Flask, request, jsonify, session
 from flask_cors import CORS
 from dotenv import load_dotenv
@@ -20,9 +21,15 @@ app.config.update(
 )
 
 frontend_url = os.getenv("FRONTEND_URL")
-allowed_origins = ["http://localhost:5173", "http://127.0.0.1:5173", "http://localhost:5174"]
+allowed_origins = [
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+    "http://localhost:5174",
+    re.compile(r"^https://.*\.vercel\.app$"),
+]
 if frontend_url:
     allowed_origins.append(frontend_url)
+
 
 CORS(app, supports_credentials=True, origins=allowed_origins)
 
