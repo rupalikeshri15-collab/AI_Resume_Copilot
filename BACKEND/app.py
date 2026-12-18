@@ -1,5 +1,4 @@
 import os
-import re
 from flask import Flask, request, jsonify, session
 from flask_cors import CORS
 from dotenv import load_dotenv
@@ -20,18 +19,25 @@ app.config.update(
     SESSION_COOKIE_SECURE=True,
 )
 
-frontend_url = os.getenv("FRONTEND_URL")
 allowed_origins = [
     "http://localhost:5173",
     "http://127.0.0.1:5173",
     "http://localhost:5174",
-    re.compile(r"^https://.*\.vercel\.app$"),
+    "https://vercel.app",
 ]
-if frontend_url:
-    allowed_origins.append(frontend_url)
-
 
 CORS(app, supports_credentials=True, origins=allowed_origins)
+
+@app.after_request
+def add_cors_headers(response):
+    origin = request.headers.get("Origin")
+    if origin and (origin in allowed_origins or origin.endswith(".vercel.app")):
+        response.headers["Access-Control-Allow-Origin"] = origin
+        response.headers["Access-Control-Allow-Credentials"] = "true"
+        response.headers["Access-Control-Allow-Headers"] = "Content-Type, Authorization"
+        response.headers["Access-Control-Allow-Methods"] = "GET, POST, PUT, DELETE, OPTIONS"
+    return response
+
 
 Base.metadata.create_all(bind=engine)
 
