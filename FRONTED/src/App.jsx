@@ -6,6 +6,13 @@ const api = axios.create({
   withCredentials: true,
 });
 
+const toArray = (val) => {
+  if (Array.isArray(val)) return val;
+  if (typeof val === "string" && val.trim()) return [val];
+  if (val && typeof val === "object") return Object.values(val).flat();
+  return [];
+};
+
 
 export default function App() {
   const [user, setUser] = useState(null);
@@ -184,28 +191,28 @@ export default function App() {
                 {result.error && <div className="error-msg">{result.error}</div>}
                 <h3>Matched Skills</h3>
                 <div className="badge-list">
-                  {(result.skills || []).map((s, i) => (
+                  {toArray(result.skills).map((s, i) => (
                     <span key={i} className="badge-green">{s}</span>
                   ))}
                 </div>
 
                 <h3>Missing Skills</h3>
                 <div className="badge-list">
-                  {(result.missing_skills || []).map((s, i) => (
+                  {toArray(result.missing_skills).map((s, i) => (
                     <span key={i} className="badge-red">{s}</span>
                   ))}
                 </div>
 
                 <h3>Learning Roadmap</h3>
                 <ul className="clean-list">
-                  {(result.roadmap || []).map((r, i) => (
+                  {toArray(result.roadmap).map((r, i) => (
                     <li key={i}>{r}</li>
                   ))}
                 </ul>
 
                 <h3>Interview Questions</h3>
                 <ul className="clean-list">
-                  {(result.interview_questions || []).map((q, i) => (
+                  {toArray(result.interview_questions).map((q, i) => (
                     <li key={i}>{q}</li>
                   ))}
                 </ul>
@@ -217,35 +224,43 @@ export default function App() {
         {page === "history" && (
           <>
             <h2 style={{ marginBottom: "16px" }}>Analysis History</h2>
-            {historyList.length === 0 && <p>No analysis history found yet.</p>}
-            {historyList.map((item) => (
-              <div className="card" key={item.id}>
-                <p style={{ color: "#475569", marginBottom: "12px" }}>
-                  <strong>Resume Preview:</strong> {item.resume}...
-                </p>
-                <h4>Matched Skills</h4>
-                <div className="badge-list">
-                  {(item.result.skills || []).map((s, i) => (
-                    <span key={i} className="badge-green">{s}</span>
+            {error && <div className="error-msg">{error}</div>}
+            {(!Array.isArray(historyList) || historyList.length === 0) && (
+              <p>No analysis history found yet.</p>
+            )}
+            {(Array.isArray(historyList) ? historyList : []).map((item, idx) => {
+              const resData = item?.result || {};
+              return (
+                <div className="card" key={item?.id || idx}>
+                  <p style={{ color: "#475569", marginBottom: "12px" }}>
+                    <strong>Resume Preview:</strong> {item?.resume || ""}...
+                  </p>
+                  <h4>Matched Skills</h4>
+                  <div className="badge-list">
+                    {toArray(resData.skills).map((s, i) => (
+                      <span key={i} className="badge-green">{String(s)}</span>
+                    ))}
+                  </div>
+                  <h4>Missing Skills</h4>
+                  <div className="badge-list">
+                    {toArray(resData.missing_skills).map((s, i) => (
+                      <span key={i} className="badge-red">{String(s)}</span>
+                    ))}
+                  </div>
+                  <h4>Roadmap</h4>
+                  <ul className="clean-list">
+                    {toArray(resData.roadmap).map((r, i) => (
+                      <li key={i}>{String(r)}</li>
                   ))}
+                  </ul>
                 </div>
-                <h4>Missing Skills</h4>
-                <div className="badge-list">
-                  {(item.result.missing_skills || []).map((s, i) => (
-                    <span key={i} className="badge-red">{s}</span>
-                  ))}
-                </div>
-                <h4>Roadmap</h4>
-                <ul className="clean-list">
-                  {(item.result.roadmap || []).map((r, i) => (
-                    <li key={i}>{r}</li>
-                  ))}
-                </ul>
-              </div>
-            ))}
+              );
+            })}
           </>
         )}
       </div>
     </div>
   );
 }
+
+
